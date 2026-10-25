@@ -113,6 +113,7 @@ impl<T> Index<usize> for Array<T> {
     /// assert_eq!(a[7], 7);
     /// ```
     fn index(&self, index: usize) -> &Self::Output {
+        assert!(index < self.len(), "array index out of bounds");
         &self.elements[index]
     }
 }
@@ -122,6 +123,44 @@ impl<T> IndexMut<usize> for Array<T> {
     ///
     /// See the [`Index`] impl.
     fn index_mut(&mut self, index: usize) -> &mut Self::Output {
+        assert!(index < self.len(), "array index out of bounds");
         &mut self.elements[index]
+    }
+}
+
+/// Panics on invalid indices
+fn absolute_index(extent: usize, index: isize) -> usize {
+    let extent = extent as isize;
+    if index < -extent {
+        panic!("negative array index out of bounds")
+    } else if index < 0 {
+        (extent + index) as usize
+    } else if index < extent {
+        index as usize
+    } else {
+        panic!("array out of bounds")
+    }
+}
+
+impl<T> Index<isize> for Array<T> {
+    type Output = T;
+
+    /// Indexes an array by storage order. Negative indices are offset from the array's last
+    /// element, e.g. `-1` corresponds to the last element.
+    ///
+    /// See the [`Index`] impl for `usize`.
+    fn index(&self, index: isize) -> &Self::Output {
+        &self[absolute_index(self.len(), index)]
+    }
+}
+
+impl<T> IndexMut<isize> for Array<T> {
+    /// Indexes an array by storage order, returning a mutable reference. Negative indices are
+    /// offset from the array's last element, e.g. `-1` corresponds to the last element.
+    ///
+    /// See the [`Index`] impl for `usize`.
+    fn index_mut(&mut self, index: isize) -> &mut Self::Output {
+        let len = self.len();
+        &mut self[absolute_index(len, index)]
     }
 }
