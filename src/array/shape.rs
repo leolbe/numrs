@@ -3,7 +3,7 @@ use std::{slice, vec};
 use std::ops::{Index, IndexMut};
 
 /// Represents the shape of an array, determining its rank and the extent of each dimension.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Shape {
     pub(super) extents: Box<[usize]>,
 }

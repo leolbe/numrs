@@ -5,6 +5,7 @@ use std::ops::{Index, IndexMut};
 
 pub mod conversions;
 pub mod iter;
+pub mod expr;
 #[cfg(feature = "num")]
 pub mod num;
 pub mod shape;
@@ -42,6 +43,13 @@ impl<T> Array<T> {
 
         // move shape back out of iterator to avoid cloning
         let shape = indices.into_shape();
+        Array::from_elements(elements, shape)
+    }
+
+    pub fn from_fn_index<F: FnMut(usize) -> T>(shape: impl Into<Shape>, f: F) -> Array<T> {
+        let shape = shape.into();
+
+        let elements: Box<[T]> = (0..shape.len()).map(f).collect();
         Array::from_elements(elements, shape)
     }
 
