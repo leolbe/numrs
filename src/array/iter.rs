@@ -17,7 +17,7 @@ impl<T> Array<T> {
     /// corresponding multidimensional indices.
     ///
     /// This is a multidimensional analogue of [`std::iter::Enumerate`].
-    pub fn into_enumerate(self) -> impl Iterator<Item = (Array<usize>, T)> {
+    pub fn into_enumerate(self) -> impl Iterator<Item = (Box<[usize]>, T)> {
         IndexIter::new_inner(self.shape).zip(self.elements.into_iter())
     }
 
@@ -25,7 +25,7 @@ impl<T> Array<T> {
     /// corresponding multidimensional indices.
     ///
     /// This is a multidimensional analogue of [`std::iter::Enumerate`].
-    pub fn enumerate(&self) -> impl Iterator<Item = (Array<usize>, &T)> {
+    pub fn enumerate(&self) -> impl Iterator<Item = (Box<[usize]>, &T)> {
         IndexIter::new_like(self).zip(self.elements.iter())
     }
 
@@ -33,7 +33,7 @@ impl<T> Array<T> {
     /// their corresponding multidimensional indices.
     ///
     /// This is a multidimensional analogue of [`std::iter::Enumerate`].
-    pub fn enumerate_mut(&mut self) -> impl Iterator<Item = (Array<usize>, &mut T)> {
+    pub fn enumerate_mut(&mut self) -> impl Iterator<Item = (Box<[usize]>, &mut T)> {
         IndexIter::new_like(self).zip(self.elements.iter_mut())
     }
 }
@@ -122,13 +122,13 @@ impl IndexIter {
 }
 
 impl Iterator for IndexIter {
-    type Item = Array<usize>;
+    type Item = Box<[usize]>;
 
     fn next(&mut self) -> Option<Self::Item> {
         if self.flat_index < self.total_len {
             let next = self.indices.clone();
             self.advance_indices(1);
-            Some(Array::from(next))
+            Some(next)
         } else {
             None
         }
