@@ -1,3 +1,5 @@
+pub mod ops;
+
 use crate::Array;
 use crate::array::shape::Shape;
 use std::ops::Add;
@@ -72,28 +74,5 @@ where
 
     fn get(&mut self, index: usize) -> T::Output {
         T::add(self.lhs.get(index), self.rhs.get(index))
-    }
-}
-
-impl<'a, T, B> Add<B> for ArrayExpr<'a, T>
-where
-    T: Add<B::Item>,
-    B: Expr,
-{
-    type Output = AddExpr<ArrayExpr<'a, T>, B>;
-
-    fn add(self, rhs: B) -> Self::Output {
-        AddExpr { lhs: self, rhs }
-    }
-}
-
-impl<A, B, C> Add<C> for AddExpr<A, B>
-where
-    C: Expr,
-{
-    type Output = AddExpr<AddExpr<A, B>, C>;
-
-    fn add(self, rhs: C) -> Self::Output {
-        AddExpr { lhs: self, rhs }
     }
 }
