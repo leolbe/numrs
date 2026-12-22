@@ -1,8 +1,7 @@
 pub mod ops;
 
-use crate::Array;
 use crate::array::shape::Shape;
-use std::ops::Add;
+use crate::Array;
 
 pub trait Expr {
     type Item;
@@ -22,6 +21,7 @@ pub trait Expr {
     }
 }
 
+#[derive(Copy, Clone, Debug)]
 pub struct ArrayExpr<'a, T> {
     array: &'a Array<T>,
 }
@@ -43,36 +43,3 @@ impl<'a, T> Expr for ArrayExpr<'a, T> {
     }
 }
 
-pub struct AddExpr<A, B> {
-    lhs: A,
-    rhs: B,
-}
-
-impl<A, B, T, U> AddExpr<A, B>
-where
-    A: Expr<Item = T>,
-    B: Expr<Item = U>,
-{
-    pub fn new(lhs: A, rhs: B) -> Self {
-        // todo: relax this condition and allow broadcasting
-        assert_eq!(lhs.shape(), rhs.shape());
-        Self { lhs, rhs }
-    }
-}
-
-impl<A, B, T, U> Expr for AddExpr<A, B>
-where
-    T: Add<U>,
-    A: Expr<Item = T>,
-    B: Expr<Item = U>,
-{
-    type Item = T::Output;
-
-    fn shape(&self) -> Shape {
-        self.lhs.shape()
-    }
-
-    fn get(&mut self, index: usize) -> T::Output {
-        T::add(self.lhs.get(index), self.rhs.get(index))
-    }
-}
