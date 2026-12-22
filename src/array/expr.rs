@@ -1,3 +1,4 @@
+pub mod elementwise;
 pub mod ops;
 
 use crate::array::shape::Shape;
