@@ -1,8 +1,9 @@
 pub mod elementwise;
+pub mod macros;
 pub mod ops;
 
 use crate::array::shape::Shape;
-use crate::Array;
+use crate::{Array, impl_expr_ops};
 
 pub trait Expr {
     type Item;
@@ -44,3 +45,4 @@ impl<'a, T> Expr for ArrayExpr<'a, T> {
     }
 }
 
+impl_expr_ops! { ArrayExpr<'a, T> }

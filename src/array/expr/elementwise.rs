@@ -1,6 +1,7 @@
 use crate::array::expr::Expr;
 use crate::array::expr::ops::{BinaryOp, UnaryOp};
 use crate::array::shape::Shape;
+use crate::impl_expr_ops;
 use std::marker::PhantomData;
 
 #[derive(Clone, Debug)]
@@ -35,6 +36,13 @@ where
     fn get(&mut self, index: usize) -> Self::Item {
         Op::eval(self.operand.get(index))
     }
+}
+
+impl_expr_ops! {
+    UnaryElementExpr<Op, A>
+    where
+        A: Expr,
+        Op: UnaryOp<A::Item>,
 }
 
 #[derive(Clone, Debug)]
@@ -74,4 +82,12 @@ where
     fn get(&mut self, index: usize) -> Self::Item {
         Op::eval(self.lhs.get(index), self.rhs.get(index))
     }
+}
+
+impl_expr_ops! {
+    BinaryElementExpr<Op, A, B>
+    where
+        A: Expr,
+        B: Expr,
+        Op: BinaryOp<A::Item, B::Item>,
 }
