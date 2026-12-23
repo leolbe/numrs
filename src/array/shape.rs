@@ -76,6 +76,7 @@ impl Shape {
         //        = 1 + n_n-1 * (1 + n_n-2 * (1 + n_n-3 * (...)))
         self.extents
             .iter()
+            .skip(1)
             .copied()
             .reduce(|n0, n1| n1 * (1 + n0))
             .map(|s| s + 1)
