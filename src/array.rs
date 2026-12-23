@@ -1,9 +1,9 @@
 use crate::array::iter::IndexIter;
 use crate::array::shape::Shape;
+use crate::array_like::{ArrayLike, ArrayLikeMut};
 use std::mem::MaybeUninit;
 use std::ops::{Index, IndexMut};
 
-pub mod array_like;
 pub mod conversions;
 pub mod iter;
 #[cfg(feature = "num")]

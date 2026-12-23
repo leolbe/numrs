@@ -100,13 +100,13 @@ macro_rules! impl_expr_ops {
         where
             $( $where_clause )*
         {
-            type Output = $crate::array::array_like::elementwise::UnaryElementExpr<
-                $crate::array::array_like::ops::$Op,
+            type Output = $crate::array_like::elementwise::UnaryElementExpr<
+                $crate::array_like::ops::$Op,
                 $Name< $( $generics )* >
             >;
 
             fn $method(self) -> Self::Output {
-                $crate::array::array_like::elementwise::UnaryElementExpr::new(self)
+                $crate::array_like::elementwise::UnaryElementExpr::new(self)
             }
         }
     };
@@ -140,17 +140,17 @@ macro_rules! impl_expr_ops {
     } => {
         impl< $( $generics )* Rhs> std::ops::$Trait<Rhs> for $Name< $( $generics )* >
         where
-            Rhs: $crate::array::array_like::ArrayLike,
+            Rhs: $crate::array_like::ArrayLike,
             $( $where_clause )*
         {
-            type Output = $crate::array::array_like::elementwise::BinaryElementExpr<
-                $crate::array::array_like::ops::$Op,
+            type Output = $crate::array_like::elementwise::BinaryElementExpr<
+                $crate::array_like::ops::$Op,
                 $Name< $( $generics )* >,
                 Rhs
             >;
 
             fn $method(self, rhs: Rhs) -> Self::Output {
-                $crate::array::array_like::elementwise::BinaryElementExpr::new(self, rhs)
+                $crate::array_like::elementwise::BinaryElementExpr::new(self, rhs)
             }
         }
     };

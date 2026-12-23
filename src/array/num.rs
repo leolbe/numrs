@@ -2,7 +2,7 @@ use crate::Array;
 use crate::array::shape::{Shape, square};
 use num_traits::{One, Zero};
 use std::iter;
-use crate::array::array_like::ArrayLikeMut;
+use crate::array_like::ArrayLikeMut;
 
 impl<T: Zero> Array<T> {
     /// Creates an array with a given shape filled with zeros.

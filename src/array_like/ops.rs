@@ -1,4 +1,4 @@
-use crate::array::array_like::ArrayLike;
+use crate::array_like::ArrayLike;
 use std::ops::{Add, BitAnd, BitOr, BitXor, Div, Mul, Neg, Not, Rem, Shl, Shr, Sub};
 
 pub trait UnaryElementOp<T> {
