@@ -1,15 +1,70 @@
+use crate::array::array_like::ArrayLike;
 use std::ops::{Add, BitAnd, BitOr, BitXor, Div, Mul, Neg, Not, Rem, Shl, Shr, Sub};
 
-pub trait UnaryOp<T> {
+pub trait UnaryElementOp<T> {
     type Output;
 
     fn eval(t: T) -> Self::Output;
 }
 
-pub trait BinaryOp<T, U> {
+pub trait UnaryOp<A: ArrayLike> {
+    type Output<'item>
+    where
+        A: 'item;
+
+    fn eval<'item>(a: A::Item<'item>) -> Self::Output<'item>
+    where
+        A: 'item;
+}
+
+impl<Op, A> UnaryOp<A> for Op
+where
+    A: ArrayLike,
+    Op: for<'item> UnaryElementOp<A::Item<'item>>,
+{
+    type Output<'item>
+        = <Op as UnaryElementOp<A::Item<'item>>>::Output
+    where
+        A: 'item;
+
+    fn eval<'item>(a: A::Item<'item>) -> Self::Output<'item>
+    where
+        A: 'item,
+    {
+        Op::eval(a)
+    }
+}
+
+pub trait BinaryElementOp<T, U> {
     type Output;
 
     fn eval(t: T, u: U) -> Self::Output;
+}
+
+pub trait BinaryOp<A: ArrayLike, B: ArrayLike> {
+    type Output<'item>
+    where
+        A: 'item,
+        B: 'item;
+
+    fn eval<'item>(a: A::Item<'item>, b: B::Item<'item>) -> Self::Output<'item>;
+}
+
+impl<Op, A, B> BinaryOp<A, B> for Op
+where
+    A: ArrayLike,
+    B: ArrayLike,
+    Op: for<'item> BinaryElementOp<A::Item<'item>, B::Item<'item>>,
+{
+    type Output<'item>
+        = <Op as BinaryElementOp<A::Item<'item>, B::Item<'item>>>::Output
+    where
+        A: 'item,
+        B: 'item;
+
+    fn eval<'item>(a: A::Item<'item>, b: B::Item<'item>) -> Self::Output<'item> {
+        Op::eval(a, b)
+    }
 }
 
 macro_rules! impl_unary {
@@ -17,7 +72,7 @@ macro_rules! impl_unary {
         #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Default)]
         pub struct $Op;
 
-        impl<T> UnaryOp<T> for $Op
+        impl<T> UnaryElementOp<T> for $Op
         where
             T: $Trait
         {
@@ -35,7 +90,7 @@ macro_rules! impl_binary {
         #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Default)]
         pub struct $Op;
 
-        impl<T, U> BinaryOp<T, U> for $Op
+        impl<T, U> BinaryElementOp<T, U> for $Op
         where
             T: $Trait<U>
         {

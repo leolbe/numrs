@@ -9,20 +9,21 @@
 /// impl_expr_ops! {
 ///     BinaryElementExpr<Op, A, B>
 ///     where
-///         A: Expr,
-///         B: Expr,
-///         Op: BinaryOp<A::Item, B::Item>,
+///         A: ArrayLike,
+///         B: ArrayLike,
+///         Op: BinaryOp<A, B>,
 /// }
 /// ```
 ///
-/// This gives a set of implementations like
+/// The `where` clause as well as the generic parameter list can be omitted. This gives a set of
+/// implementations like:
 ///
 /// ```rust
 /// impl<Op, A, B> Not for BinaryElementExpr<Op, A, B>
 /// where
-///     A: Expr,
-///     B: Expr,
-///     Op: BinaryOp<A::Item, B::Item>,
+///     A: ArrayLike,
+///     B: ArrayLike,
+///     Op: BinaryOp<A, B>,
 /// {
 ///     type Output = UnaryElementExpr<NotOp, BinaryElementExpr<Op, A, B>>;
 ///     fn not(self) -> Self::Output {
@@ -99,13 +100,13 @@ macro_rules! impl_expr_ops {
         where
             $( $where_clause )*
         {
-            type Output = $crate::array::expr::elementwise::UnaryElementExpr<
-                $crate::array::expr::ops::$Op,
+            type Output = $crate::array::array_like::elementwise::UnaryElementExpr<
+                $crate::array::array_like::ops::$Op,
                 $Name< $( $generics )* >
             >;
 
             fn $method(self) -> Self::Output {
-                $crate::array::expr::elementwise::UnaryElementExpr::new(self)
+                $crate::array::array_like::elementwise::UnaryElementExpr::new(self)
             }
         }
     };
@@ -139,17 +140,17 @@ macro_rules! impl_expr_ops {
     } => {
         impl< $( $generics )* Rhs> std::ops::$Trait<Rhs> for $Name< $( $generics )* >
         where
-            Rhs: Expr,
+            Rhs: $crate::array::array_like::ArrayLike,
             $( $where_clause )*
         {
-            type Output = $crate::array::expr::elementwise::BinaryElementExpr<
-                $crate::array::expr::ops::$Op,
+            type Output = $crate::array::array_like::elementwise::BinaryElementExpr<
+                $crate::array::array_like::ops::$Op,
                 $Name< $( $generics )* >,
                 Rhs
             >;
 
             fn $method(self, rhs: Rhs) -> Self::Output {
-                $crate::array::expr::elementwise::BinaryElementExpr::new(self, rhs)
+                $crate::array::array_like::elementwise::BinaryElementExpr::new(self, rhs)
             }
         }
     };

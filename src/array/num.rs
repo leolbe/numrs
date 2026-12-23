@@ -2,6 +2,7 @@ use crate::Array;
 use crate::array::shape::{Shape, square};
 use num_traits::{One, Zero};
 use std::iter;
+use crate::array::array_like::ArrayLikeMut;
 
 impl<T: Zero> Array<T> {
     /// Creates an array with a given shape filled with zeros.
@@ -43,7 +44,7 @@ impl<T: Zero> Array<T> {
             let el = elements
                 .next()
                 .expect("diagonal iterator should yield an element for each diagonal index");
-            out[i * stride] = el;
+            *out.get_mut(i * stride) = el;
         }
         out
     }

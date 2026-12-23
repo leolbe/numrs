@@ -1,5 +1,5 @@
-use crate::array::expr::Expr;
-use crate::array::expr::ops::{BinaryOp, UnaryOp};
+use crate::array::array_like::ArrayLike;
+use crate::array::array_like::ops::{BinaryOp, UnaryOp};
 use crate::array::shape::Shape;
 use crate::impl_expr_ops;
 use std::marker::PhantomData;
@@ -10,10 +10,7 @@ pub struct UnaryElementExpr<Op, A> {
     phantom_data: PhantomData<Op>,
 }
 
-impl<Op, A> UnaryElementExpr<Op, A>
-where
-    A: Expr,
-{
+impl<Op, A> UnaryElementExpr<Op, A> {
     pub fn new(operand: A) -> Self {
         UnaryElementExpr {
             operand,
@@ -22,27 +19,38 @@ where
     }
 }
 
-impl<Op, A> Expr for UnaryElementExpr<Op, A>
+impl<Op, A> ArrayLike for UnaryElementExpr<Op, A>
 where
-    A: Expr,
-    Op: UnaryOp<A::Item>,
+    A: ArrayLike,
+    Op: UnaryOp<A>,
 {
-    type Item = Op::Output;
+    type Item<'item>
+        = Op::Output<'item>
+    where
+        Self: 'item;
 
     fn shape(&self) -> Shape {
         self.operand.shape()
     }
 
-    fn get(&mut self, index: usize) -> Self::Item {
+    fn get(&self, index: usize) -> Self::Item<'_> {
         Op::eval(self.operand.get(index))
+    }
+
+    fn rank(&self) -> usize {
+        self.operand.rank()
+    }
+
+    fn len(&self) -> usize {
+        self.operand.len()
     }
 }
 
 impl_expr_ops! {
     UnaryElementExpr<Op, A>
     where
-        A: Expr,
-        Op: UnaryOp<A::Item>,
+        A: ArrayLike,
+        Op: UnaryOp<A>,
 }
 
 #[derive(Clone, Debug)]
@@ -54,10 +62,11 @@ pub struct BinaryElementExpr<Op, A, B> {
 
 impl<Op, A, B> BinaryElementExpr<Op, A, B>
 where
-    A: Expr,
-    B: Expr,
+    A: ArrayLike,
+    B: ArrayLike,
 {
     pub fn new(lhs: A, rhs: B) -> Self {
+        // todo broadcasting
         assert_eq!(lhs.shape(), rhs.shape());
         BinaryElementExpr {
             lhs,
@@ -67,27 +76,40 @@ where
     }
 }
 
-impl<Op, A, B> Expr for BinaryElementExpr<Op, A, B>
+impl<Op, A, B> ArrayLike for BinaryElementExpr<Op, A, B>
 where
-    A: Expr,
-    B: Expr,
-    Op: BinaryOp<A::Item, B::Item>,
+    A: ArrayLike,
+    B: ArrayLike,
+    Op: BinaryOp<A, B>,
 {
-    type Item = Op::Output;
+    type Item<'item>
+        = Op::Output<'item>
+    where
+        Self: 'item;
 
     fn shape(&self) -> Shape {
+        // todo broadcasting
         self.lhs.shape()
     }
 
-    fn get(&mut self, index: usize) -> Self::Item {
+    fn get(&self, index: usize) -> Self::Item<'_> {
+        // todo broadcasting
         Op::eval(self.lhs.get(index), self.rhs.get(index))
+    }
+
+    fn rank(&self) -> usize {
+        self.lhs.rank()
+    }
+
+    fn len(&self) -> usize {
+        self.lhs.len()
     }
 }
 
 impl_expr_ops! {
     BinaryElementExpr<Op, A, B>
     where
-        A: Expr,
-        B: Expr,
-        Op: BinaryOp<A::Item, B::Item>,
+        A: ArrayLike,
+        B: ArrayLike,
+        Op: BinaryOp<A, B>,
 }
