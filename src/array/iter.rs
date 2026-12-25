@@ -95,7 +95,7 @@ impl IndexIter {
         let total_len = shape.iter().product();
         Self {
             shape,
-            indices: vec![rank; 0].into(),
+            indices: vec![0; rank].into(),
             total_len,
             flat_index: 0,
         }

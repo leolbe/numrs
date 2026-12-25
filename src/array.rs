@@ -97,7 +97,7 @@ impl<T> ArrayLike for Array<T> {
     }
 
     fn rank(&self) -> usize {
-        self.shape.len()
+        self.shape.rank()
     }
 
     fn len(&self) -> usize {
