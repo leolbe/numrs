@@ -41,8 +41,8 @@ where
         self.operand.rank()
     }
 
-    fn len(&self) -> usize {
-        self.operand.len()
+    fn size(&self) -> usize {
+        self.operand.size()
     }
 }
 
@@ -101,8 +101,8 @@ where
         self.lhs.rank()
     }
 
-    fn len(&self) -> usize {
-        self.lhs.len()
+    fn size(&self) -> usize {
+        self.lhs.size()
     }
 }
 

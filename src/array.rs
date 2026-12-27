@@ -33,7 +33,7 @@ impl<T> Array<T> {
     pub fn from_fn_index<F: FnMut(usize) -> T>(shape: impl Into<Shape>, f: F) -> Array<T> {
         let shape = shape.into();
 
-        let elements: Box<[T]> = (0..shape.len()).map(f).collect();
+        let elements: Box<[T]> = (0..shape.size()).map(f).collect();
         Array::from_elements(elements, shape)
     }
 
@@ -99,7 +99,7 @@ impl<T> ArrayLike for Array<T> {
         self.shape.rank()
     }
 
-    fn len(&self) -> usize {
+    fn size(&self) -> usize {
         self.elements.len()
     }
 }
@@ -139,7 +139,7 @@ impl<T> Index<isize> for Array<T> {
     ///
     /// See the [`Index`] impl for `usize`.
     fn index(&self, index: isize) -> &Self::Output {
-        self.get(absolute_index(self.len(), index))
+        self.get(absolute_index(self.size(), index))
     }
 }
 
@@ -149,6 +149,6 @@ impl<T> IndexMut<isize> for Array<T> {
     ///
     /// See the [`Index`] impl for `usize`.
     fn index_mut(&mut self, index: isize) -> &mut Self::Output {
-        self.get_mut(absolute_index(self.len(), index))
+        self.get_mut(absolute_index(self.size(), index))
     }
 }

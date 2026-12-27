@@ -92,7 +92,7 @@ impl IndexIter {
 
     pub(super) fn new_inner(shape: Shape) -> IndexIter {
         let rank = shape.rank();
-        let len = shape.len();
+        let len = shape.size();
         Self {
             shape,
             indices: vec![0; rank].into(),

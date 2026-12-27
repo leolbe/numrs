@@ -24,7 +24,7 @@ impl Shape {
     }
 
     /// The total number of elements in an array of this shape.
-    pub fn len(&self) -> usize {
+    pub fn size(&self) -> usize {
         self.extents.iter().product()
     }
 

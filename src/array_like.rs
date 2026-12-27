@@ -42,8 +42,8 @@ pub trait ArrayLike {
     }
 
     /// The total number of elements.
-    fn len(&self) -> usize {
-        self.shape().len()
+    fn size(&self) -> usize {
+        self.shape().size()
     }
 
     // Create an array with the elements of `self`.
@@ -70,7 +70,7 @@ pub trait ArrayLikeMut: ArrayLike {
         // todo implement broadcasting
         assert_eq!(&shape, &other.shape(), "shape mismatch");
 
-        for i in 0..shape.len() {
+        for i in 0..shape.size() {
             *self.get_mut(i) = other.get(i);
         }
     }
