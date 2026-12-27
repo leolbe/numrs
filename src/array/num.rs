@@ -22,12 +22,16 @@ impl<T: Zero> Array<T> {
     /// Creates an array with a given shape with diagonal elements given by `diagonal` and zeros on
     /// the off-diagonal. The diagonal elements are those elements where each dimension's index is
     /// equal, e.g. `(0, 0, ...), (1, 1, ...)` etc. The number of diagonal elements is given by the
-    /// smallest dimension's extent.
+    /// smallest dimension's extent. For a 1D shape, every element is considered part of the
+    /// diagonal. A shape of rank 0 has a single element, which is taken from `diagonal`.
+    ///
+    /// Only as many elements as there are diagonal elements are taken from `diagonal`. Any
+    /// remaining elements are ignored, so an infinite iterator may be passed.
     ///
     /// # Panics
     ///
-    /// Panics if `diagonal` yields `None` after less than `n` iterations, where `n` is the smallest
-    /// dimension's extent.
+    /// Panics if `diagonal` yields `None` after less than `n` iterations, where `n` is the number
+    /// of diagonal elements.
     pub fn from_diagonal(
         shape: impl Into<Shape>,
         diagonal: impl IntoIterator<Item = T>,
@@ -36,7 +40,9 @@ impl<T: Zero> Array<T> {
         // the dimension with the lowest extent determines the number of diagonal elements
         let min_extent = shape.min_extent().unwrap_or(1);
         // the count of indices between each diagonal element
-        let stride = shape.diag_stride().unwrap_or(0);
+        // will default to 1 in the case of a 1D shape, in which case each element is considered
+        // part of the diagonal
+        let stride = shape.diag_stride().unwrap_or(1);
 
         let mut out = Array::zeros(shape);
         let mut elements = diagonal.into_iter();
@@ -56,8 +62,8 @@ impl<T: Zero> Array<T> {
     ///
     /// # Panics
     ///
-    /// Panics if `diagonal` yields `None` after less than `n` iterations, where `n` is `other`'s
-    /// smallest dimension's extent.
+    /// Panics if `diagonal` yields `None` after less than `n` iterations, where `n` is the number
+    /// of diagonal elements.
     pub fn from_diagonal_like<U>(
         other: &Array<U>,
         diagonal: impl IntoIterator<Item = T>,
@@ -74,7 +80,7 @@ impl<T: One> Array<T> {
         Array::filled_with(shape, T::one)
     }
 
-    /// Creates an array with a shape like `other` filled with zeros.
+    /// Creates an array with a shape like `other` filled with ones.
     ///
     /// See [`num_traits::One`].
     pub fn ones_like<U>(other: &Array<U>) -> Array<T> {
