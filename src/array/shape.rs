@@ -29,7 +29,7 @@ impl Shape {
         self.extents.iter().product()
     }
 
-    /// The extent of this shape's smallest dimension, if the shape has more than one dimension.
+    /// The extent of this shape's smallest dimension. Returns `None` if the shape is of rank 0.
     ///
     /// # Examples
     ///
@@ -43,7 +43,7 @@ impl Shape {
         self.iter().min().copied()
     }
 
-    /// The extent of this shape's largest dimension, if the shape has more than one dimension.
+    /// The extent of this shape's largest dimension. Returns `None` if the shape is of rank 0.
     ///
     /// # Examples
     ///
@@ -62,7 +62,7 @@ impl Shape {
     }
 
     /// The stride between the index of each diagonal element, i.e. the difference of their flat
-    /// indices.
+    /// indices. Returns `None` if the array is of rank 1 or less.
     pub(super) fn diag_stride(&self) -> Option<usize> {
         // e.g. for shape (l, m, n):
         // index 0 has stride m * n
