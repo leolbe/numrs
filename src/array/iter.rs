@@ -75,7 +75,7 @@ impl<'a, T> IntoIterator for &'a mut Array<T> {
 pub struct IndexIter {
     shape: Shape,
     indices: Box<[usize]>,
-    total_len: usize,
+    len: usize,
     flat_index: usize,
 }
 
@@ -91,12 +91,12 @@ impl IndexIter {
     }
 
     pub(super) fn new_inner(shape: Shape) -> IndexIter {
-        let rank = shape.len();
-        let total_len = shape.iter().product();
+        let rank = shape.rank();
+        let len = shape.len();
         Self {
             shape,
             indices: vec![0; rank].into(),
-            total_len,
+            len,
             flat_index: 0,
         }
     }
@@ -106,10 +106,13 @@ impl IndexIter {
     }
 
     fn advance_indices(&mut self, n: usize) {
+        if n == 0 {
+            return;
+        }
         let mut carry = n;
         // iterate through indices and carry over when indices overflow.
         // e.g. if n = 1, for shape (5, 3, 4), index (2, 4, 3) is increased to (3, 0, 0)
-        for i in (0..self.shape.len()).rev() {
+        for i in (0..self.shape.rank()).rev() {
             self.indices[i] += carry;
             carry = self.indices[i] / self.shape[i];
             self.indices[i] %= self.shape[i];
@@ -125,7 +128,7 @@ impl Iterator for IndexIter {
     type Item = Box<[usize]>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.flat_index < self.total_len {
+        if self.flat_index < self.len {
             let next = self.indices.clone();
             self.advance_indices(1);
             Some(next)
@@ -144,19 +147,19 @@ impl Iterator for IndexIter {
     }
 
     fn last(self) -> Option<Self::Item> {
-        if self.flat_index < self.total_len {
-            // if one dimension is of size 0, this iterator will never return anything
-            None
-        } else {
+        if self.flat_index < self.len {
             // for shape (5, 4, 3), for example, the last indices would be (4, 3, 2)
             let mut last_indices = self.shape;
-            // the if condition guarantees that there is no integer underflow here
+            // flat_index < len means len > 0, so no extent is 0 and this can't underflow
             last_indices.iter_mut().for_each(|x| *x -= 1);
             Some(last_indices.into_extents().into())
+        } else {
+            None
         }
     }
 
     fn nth(&mut self, n: usize) -> Option<Self::Item> {
+        let n = n.min(self.len - self.flat_index);
         self.advance_indices(n);
         self.next()
     }
@@ -164,7 +167,7 @@ impl Iterator for IndexIter {
 
 impl ExactSizeIterator for IndexIter {
     fn len(&self) -> usize {
-        self.total_len - self.flat_index
+        self.len - self.flat_index
     }
 }
 
