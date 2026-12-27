@@ -1,6 +1,6 @@
 use crate::array_like::ArrayLike;
 use crate::array_like::ops::{BinaryOp, UnaryOp};
-use crate::array::shape::Shape;
+use crate::shape::Shape;
 use crate::impl_expr_ops;
 use std::marker::PhantomData;
 

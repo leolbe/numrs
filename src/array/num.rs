@@ -1,5 +1,5 @@
 use crate::Array;
-use crate::array::shape::{Shape, square};
+use crate::shape::{Shape, square};
 use num_traits::{One, Zero};
 use std::iter;
 use crate::array_like::ArrayLikeMut;

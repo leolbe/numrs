@@ -1,11 +1,10 @@
-use crate::Array;
 use std::{slice, vec};
 use std::ops::{Index, IndexMut};
 
 /// Represents the shape of an array, determining its rank and the extent of each dimension.
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Shape {
-    pub(super) extents: Box<[usize]>,
+    extents: Box<[usize]>,
 }
 
 impl Shape {
@@ -34,7 +33,7 @@ impl Shape {
     /// # Examples
     ///
     /// ```rust
-    /// use numrs::array::shape::Shape;
+    /// use numrs::shape::Shape;
     ///
     /// let shape: Shape = [5, 3, 2].into();
     /// assert_eq!(Some(2), shape.min_extent());
@@ -48,7 +47,7 @@ impl Shape {
     /// # Examples
     ///
     /// ```rust
-    /// use numrs::array::shape::Shape;
+    /// use numrs::shape::Shape;
     ///
     /// let shape: Shape = [5, 3, 2].into();
     /// assert_eq!(Some(5), shape.max_extent());
@@ -57,13 +56,13 @@ impl Shape {
         self.iter().max().copied()
     }
 
-    pub(super) fn into_extents(self) -> Box<[usize]> {
+    pub(crate) fn into_extents(self) -> Box<[usize]> {
         self.extents
     }
 
     /// The stride between the index of each diagonal element, i.e. the difference of their flat
     /// indices. Returns `None` if the array is of rank 1 or less.
-    pub(super) fn diag_stride(&self) -> Option<usize> {
+    pub(crate) fn diag_stride(&self) -> Option<usize> {
         // e.g. for shape (l, m, n):
         // index 0 has stride m * n
         // index 1 has stride n
@@ -127,14 +126,6 @@ impl IndexMut<usize> for Shape {
 impl From<Box<[usize]>> for Shape {
     fn from(value: Box<[usize]>) -> Self {
         Shape { extents: value }
-    }
-}
-
-impl From<Array<usize>> for Shape {
-    fn from(value: Array<usize>) -> Self {
-        Shape {
-            extents: value.elements,
-        }
     }
 }
 

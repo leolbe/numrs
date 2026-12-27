@@ -1,4 +1,5 @@
 use crate::array::Array;
+use crate::shape::Shape;
 use std::mem::MaybeUninit;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -39,6 +40,27 @@ impl<T> From<T> for Array<T> {
     /// Converts `value` to a scalar (0D) array.
     fn from(value: T) -> Self {
         Array::from_elements(vec![value].into(), [])
+    }
+}
+
+impl TryFrom<Array<usize>> for Shape {
+    type Error = ConvertError;
+
+    /// Converts a 0D or 1D array of extents to a shape. A 0D array gives a 1D shape. Returns an
+    /// error if the array's rank is 2 or higher.
+    fn try_from(value: Array<usize>) -> Result<Self, Self::Error> {
+        if value.shape.rank() <= 1 {
+            Ok(Shape::from(value.elements))
+        } else {
+            Err(ConvertError)
+        }
+    }
+}
+
+impl From<Shape> for Array<usize> {
+    /// Converts a shape to a 1D array of its extents.
+    fn from(value: Shape) -> Self {
+        Array::from(value.into_extents())
     }
 }
 

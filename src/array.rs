@@ -1,6 +1,6 @@
 use crate::array::iter::IndexIter;
-use crate::array::shape::Shape;
 use crate::array_like::{ArrayLike, ArrayLikeMut};
+use crate::shape::Shape;
 use std::mem::MaybeUninit;
 use std::ops::{Index, IndexMut};
 
@@ -8,7 +8,6 @@ pub mod conversions;
 pub mod iter;
 #[cfg(feature = "num")]
 pub mod num;
-pub mod shape;
 
 /// A multidimensional array type with elements of type `T`.
 #[derive(Clone, Debug)]
@@ -44,7 +43,7 @@ impl<T> Array<T> {
         let len = shape.iter().product();
 
         let elements: Box<[T]> = (0..len).by_ref().map(|_| f()).collect();
-        Array::from_elements(elements, shape.extents)
+        Array::from_elements(elements, shape)
     }
 
     /// Creates an array with a shape like `other` and where the elements are given by calling `f`.

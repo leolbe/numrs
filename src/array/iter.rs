@@ -1,5 +1,5 @@
 use crate::Array;
-use crate::array::shape::Shape;
+use crate::shape::Shape;
 use std::iter::FusedIterator;
 
 impl<T> Array<T> {
