@@ -2,42 +2,6 @@ use crate::Array;
 use crate::shape::Shape;
 use std::iter::FusedIterator;
 
-impl<T> Array<T> {
-    /// Creates an iterator that yields references to values in the array.
-    pub fn iter(&self) -> impl Iterator<Item = &T> {
-        self.into_iter()
-    }
-
-    /// Creates an iterator that yields mutable references to values in the array.
-    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut T> {
-        self.into_iter()
-    }
-
-    /// Creates a consuming iterator that yields elements in the array together with their
-    /// corresponding multidimensional indices.
-    ///
-    /// This is a multidimensional analogue of [`std::iter::Enumerate`].
-    pub fn into_enumerate(self) -> impl Iterator<Item = (Box<[usize]>, T)> {
-        IndexIter::new_inner(self.shape).zip(self.elements.into_iter())
-    }
-
-    /// Creates an iterator that yields references to elements in the array together with their
-    /// corresponding multidimensional indices.
-    ///
-    /// This is a multidimensional analogue of [`std::iter::Enumerate`].
-    pub fn enumerate(&self) -> impl Iterator<Item = (Box<[usize]>, &T)> {
-        IndexIter::new_like(self).zip(self.elements.iter())
-    }
-
-    /// Creates an iterator that yields mutable references to elements in the array together with
-    /// their corresponding multidimensional indices.
-    ///
-    /// This is a multidimensional analogue of [`std::iter::Enumerate`].
-    pub fn enumerate_mut(&mut self) -> impl Iterator<Item = (Box<[usize]>, &mut T)> {
-        IndexIter::new_like(self).zip(self.elements.iter_mut())
-    }
-}
-
 impl<T> IntoIterator for Array<T> {
     type Item = T;
     type IntoIter = std::vec::IntoIter<T>;

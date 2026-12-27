@@ -1,4 +1,5 @@
 use crate::Array;
+use crate::array::iter::IndexIter;
 use crate::shape::Shape;
 use std::assert_eq;
 use std::ops::DerefMut;
@@ -50,6 +51,21 @@ pub trait ArrayLike {
     fn to_array(&self) -> Array<Self::Item<'_>> {
         Array::from_fn_index(self.shape(), |i| self.get(i))
     }
+
+    fn iter(&self) -> impl Iterator<Item = Self::Item<'_>> {
+        (0..self.size()).map(|i| self.get(i))
+    }
+
+    fn into_enumerate(self) -> impl Iterator<Item = (Box<[usize]>, <Self as IntoIterator>::Item)>
+    where
+        Self: Sized + IntoIterator,
+    {
+        IndexIter::new(self.shape()).zip(self.into_iter())
+    }
+
+    fn enumerate(&self) -> impl Iterator<Item = (Box<[usize]>, Self::Item<'_>)> {
+        IndexIter::new(self.shape()).zip(self.iter())
+    }
 }
 
 pub trait ArrayLikeMut: ArrayLike {
@@ -62,6 +78,8 @@ pub trait ArrayLikeMut: ArrayLike {
     /// See [`ArrayLike::get`].
     fn get_mut(&mut self, index: usize) -> Self::ItemMut<'_>;
 
+    fn iter_mut(&mut self) -> impl Iterator<Item = Self::ItemMut<'_>>;
+
     fn assign_from<'a, A: ArrayLike + 'a>(&mut self, other: &'a A)
     where
         for<'this> Self::ItemMut<'this>: DerefMut<Target = A::Item<'a>>,
@@ -73,5 +91,9 @@ pub trait ArrayLikeMut: ArrayLike {
         for i in 0..shape.size() {
             *self.get_mut(i) = other.get(i);
         }
+    }
+
+    fn enumerate_mut(&mut self) -> impl Iterator<Item = (Box<[usize]>, Self::ItemMut<'_>)> {
+        IndexIter::new(self.shape()).zip(self.iter_mut())
     }
 }
