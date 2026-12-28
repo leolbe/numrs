@@ -1,5 +1,6 @@
-use std::{slice, vec};
+use crate::index::FlatIndex;
 use std::ops::{Index, IndexMut};
+use std::{slice, vec};
 
 /// Represents the shape of an array, determining its rank and the extent of each dimension.
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -109,17 +110,23 @@ impl<'a> IntoIterator for &'a mut Shape {
     }
 }
 
-impl Index<usize> for Shape {
+impl<I: FlatIndex> Index<I> for Shape {
     type Output = usize;
 
-    fn index(&self, index: usize) -> &Self::Output {
-        &self.extents[index]
+    fn index(&self, index: I) -> &Self::Output {
+        &self.extents[index.flat_index(self.extents.len())]
     }
 }
 
-impl IndexMut<usize> for Shape {
-    fn index_mut(&mut self, index: usize) -> &mut Self::Output {
-        &mut self.extents[index]
+impl<I: FlatIndex> IndexMut<I> for Shape {
+    fn index_mut(&mut self, index: I) -> &mut Self::Output {
+        &mut self.extents[index.flat_index(self.extents.len())]
+    }
+}
+
+impl AsRef<[usize]> for Shape {
+    fn as_ref(&self) -> &[usize] {
+        &self.extents
     }
 }
 

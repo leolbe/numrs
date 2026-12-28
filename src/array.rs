@@ -3,6 +3,7 @@ use crate::index::iter::IndexIter;
 use crate::shape::Shape;
 use std::mem::MaybeUninit;
 use std::ops::{Index, IndexMut};
+use crate::index::FlatIndex;
 
 pub mod conversions;
 #[cfg(feature = "num")]
@@ -126,39 +127,17 @@ impl<T> ArrayLikeMut for Array<T> {
     }
 }
 
-/// Panics on invalid indices
-fn absolute_index(extent: usize, index: isize) -> usize {
-    let extent = extent as isize;
-    if index < -extent {
-        panic!("negative array index out of bounds")
-    } else if index < 0 {
-        (extent + index) as usize
-    } else if index < extent {
-        index as usize
-    } else {
-        panic!("array out of bounds")
-    }
-}
-
-impl<T> Index<isize> for Array<T> {
+impl<I: FlatIndex, T> Index<I> for Array<T> {
     type Output = T;
 
-    /// Indexes an array by storage order. Negative indices are offset from the array's last
-    /// element, e.g. `-1` corresponds to the last element.
-    ///
-    /// See the [`Index`] impl for `usize`.
-    fn index(&self, index: isize) -> &Self::Output {
-        self.get(absolute_index(self.size(), index))
+    fn index(&self, index: I) -> &Self::Output {
+        self.get(index.flat_index(self.size()))
     }
 }
 
-impl<T> IndexMut<isize> for Array<T> {
-    /// Indexes an array by storage order, returning a mutable reference. Negative indices are
-    /// offset from the array's last element, e.g. `-1` corresponds to the last element.
-    ///
-    /// See the [`Index`] impl for `usize`.
-    fn index_mut(&mut self, index: isize) -> &mut Self::Output {
-        self.get_mut(absolute_index(self.size(), index))
+impl<I: FlatIndex, T> IndexMut<I> for Array<T> {
+    fn index_mut(&mut self, index: I) -> &mut Self::Output {
+        self.get_mut(index.flat_index(self.size()))
     }
 }
 
