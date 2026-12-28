@@ -1,11 +1,10 @@
-use crate::array::iter::IndexIter;
 use crate::array_like::{ArrayLike, ArrayLikeMut};
+use crate::index::iter::IndexIter;
 use crate::shape::Shape;
 use std::mem::MaybeUninit;
 use std::ops::{Index, IndexMut};
 
 pub mod conversions;
-pub mod iter;
 #[cfg(feature = "num")]
 pub mod num;
 
@@ -160,5 +159,35 @@ impl<T> IndexMut<isize> for Array<T> {
     /// See the [`Index`] impl for `usize`.
     fn index_mut(&mut self, index: isize) -> &mut Self::Output {
         self.get_mut(absolute_index(self.size(), index))
+    }
+}
+
+impl<T> IntoIterator for Array<T> {
+    type Item = T;
+    type IntoIter = std::vec::IntoIter<T>;
+
+    /// Creates a consuming iterator that yields elements in the array.
+    fn into_iter(self) -> Self::IntoIter {
+        self.elements.into_iter()
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Array<T> {
+    type Item = &'a T;
+    type IntoIter = std::slice::Iter<'a, T>;
+
+    /// Creates an iterator that yields references to values in the array.
+    fn into_iter(self) -> Self::IntoIter {
+        self.elements.iter()
+    }
+}
+
+impl<'a, T> IntoIterator for &'a mut Array<T> {
+    type Item = &'a mut T;
+    type IntoIter = std::slice::IterMut<'a, T>;
+
+    /// Creates an iterator that yields mutable references to values in the array.
+    fn into_iter(self) -> Self::IntoIter {
+        self.elements.iter_mut()
     }
 }

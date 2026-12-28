@@ -1,37 +1,8 @@
 use crate::Array;
+use crate::array_like::ArrayLike;
 use crate::shape::Shape;
 use std::iter::FusedIterator;
 use std::ops::Range;
-
-impl<T> IntoIterator for Array<T> {
-    type Item = T;
-    type IntoIter = std::vec::IntoIter<T>;
-
-    /// Creates a consuming iterator that yields elements in the array.
-    fn into_iter(self) -> Self::IntoIter {
-        self.elements.into_iter()
-    }
-}
-
-impl<'a, T> IntoIterator for &'a Array<T> {
-    type Item = &'a T;
-    type IntoIter = std::slice::Iter<'a, T>;
-
-    /// Creates an iterator that yields references to values in the array.
-    fn into_iter(self) -> Self::IntoIter {
-        self.elements.iter()
-    }
-}
-
-impl<'a, T> IntoIterator for &'a mut Array<T> {
-    type Item = &'a mut T;
-    type IntoIter = std::slice::IterMut<'a, T>;
-
-    /// Creates an iterator that yields mutable references to values in the array.
-    fn into_iter(self) -> Self::IntoIter {
-        self.elements.iter_mut()
-    }
-}
 
 /// Iterator that yields multidimensional indices with a given array shape. Iterates indices by
 /// storage order. (See [`array`](crate::array))
@@ -51,15 +22,15 @@ impl IndexIter {
 
     /// Create an index iterator with the same shape as `array`.
     pub fn new_like<T>(other: &Array<T>) -> IndexIter {
-        IndexIter::new_inner(other.shape.clone())
+        IndexIter::new_inner(other.shape())
     }
 
-    pub(super) fn new_inner(shape: Shape) -> IndexIter {
+    pub(crate) fn new_inner(shape: Shape) -> IndexIter {
         let range = 0..shape.size();
         Self { shape, range }
     }
 
-    pub(super) fn into_shape(self) -> Shape {
+    pub(crate) fn into_shape(self) -> Shape {
         self.shape
     }
 

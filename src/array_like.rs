@@ -1,5 +1,5 @@
 use crate::Array;
-use crate::array::iter::IndexIter;
+use crate::index::iter::IndexIter;
 use crate::shape::Shape;
 use std::assert_eq;
 use std::ops::DerefMut;
