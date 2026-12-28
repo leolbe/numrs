@@ -52,18 +52,23 @@ pub trait ArrayLike {
         Array::from_fn_index(self.shape(), |i| self.get(i))
     }
 
-    fn iter(&self) -> impl Iterator<Item = Self::Item<'_>> {
+    fn iter(&self) -> impl DoubleEndedIterator<Item = Self::Item<'_>> + ExactSizeIterator {
         (0..self.size()).map(|i| self.get(i))
     }
 
-    fn into_enumerate(self) -> impl Iterator<Item = (Box<[usize]>, <Self as IntoIterator>::Item)>
+    fn into_enumerate(
+        self,
+    ) -> impl DoubleEndedIterator<Item = (Box<[usize]>, <Self as IntoIterator>::Item)> + ExactSizeIterator
     where
         Self: Sized + IntoIterator,
+        Self::IntoIter: DoubleEndedIterator + ExactSizeIterator,
     {
         IndexIter::new(self.shape()).zip(self.into_iter())
     }
 
-    fn enumerate(&self) -> impl Iterator<Item = (Box<[usize]>, Self::Item<'_>)> {
+    fn enumerate(
+        &self,
+    ) -> impl DoubleEndedIterator<Item = (Box<[usize]>, Self::Item<'_>)> + ExactSizeIterator {
         IndexIter::new(self.shape()).zip(self.iter())
     }
 }
@@ -78,7 +83,9 @@ pub trait ArrayLikeMut: ArrayLike {
     /// See [`ArrayLike::get`].
     fn get_mut(&mut self, index: usize) -> Self::ItemMut<'_>;
 
-    fn iter_mut(&mut self) -> impl Iterator<Item = Self::ItemMut<'_>>;
+    fn iter_mut(
+        &mut self,
+    ) -> impl DoubleEndedIterator<Item = Self::ItemMut<'_>> + ExactSizeIterator;
 
     fn assign_from<'a, A: ArrayLike + 'a>(&mut self, other: &'a A)
     where
@@ -93,7 +100,10 @@ pub trait ArrayLikeMut: ArrayLike {
         }
     }
 
-    fn enumerate_mut(&mut self) -> impl Iterator<Item = (Box<[usize]>, Self::ItemMut<'_>)> {
+    fn enumerate_mut(
+        &mut self,
+    ) -> impl DoubleEndedIterator<Item = (Box<[usize]>, Self::ItemMut<'_>)> + ExactSizeIterator
+    {
         IndexIter::new(self.shape()).zip(self.iter_mut())
     }
 }

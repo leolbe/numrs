@@ -103,7 +103,7 @@ impl<T> ArrayLike for Array<T> {
         self.elements.len()
     }
 
-    fn iter(&self) -> impl Iterator<Item=Self::Item<'_>> {
+    fn iter(&self) -> impl DoubleEndedIterator<Item = Self::Item<'_>> + ExactSizeIterator {
         self.into_iter()
     }
 }
@@ -120,7 +120,9 @@ impl<T> ArrayLikeMut for Array<T> {
             .expect("array index out of bounds")
     }
 
-    fn iter_mut(&mut self) -> impl Iterator<Item = Self::ItemMut<'_>> {
+    fn iter_mut(
+        &mut self,
+    ) -> impl DoubleEndedIterator<Item = Self::ItemMut<'_>> + ExactSizeIterator {
         self.into_iter()
     }
 }
