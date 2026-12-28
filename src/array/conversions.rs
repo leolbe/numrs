@@ -1,4 +1,5 @@
 use crate::array::Array;
+use crate::index::MultiIndex;
 use crate::shape::Shape;
 use std::mem::MaybeUninit;
 
@@ -61,6 +62,27 @@ impl From<Shape> for Array<usize> {
     /// Converts a shape to a 1D array of its extents.
     fn from(value: Shape) -> Self {
         Array::from(value.into_extents())
+    }
+}
+
+impl TryFrom<Array<usize>> for MultiIndex {
+    type Error = ConvertError;
+
+    /// Converts a 0D or 1D array to a multidimensional index. A 0D array gives a single-component
+    /// index. Returns an error if the array's rank is 2 or higher.
+    fn try_from(value: Array<usize>) -> Result<Self, Self::Error> {
+        if value.shape.rank() <= 1 {
+            Ok(MultiIndex::from(value.elements))
+        } else {
+            Err(ConvertError)
+        }
+    }
+}
+
+impl From<MultiIndex> for Array<usize> {
+    /// Converts a multidimensional index to a 1D array of its components.
+    fn from(value: MultiIndex) -> Self {
+        Array::from(value.into_indices())
     }
 }
 
