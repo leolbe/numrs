@@ -1,6 +1,7 @@
 use crate::Array;
 use crate::shape::Shape;
 use std::iter::FusedIterator;
+use std::ops::Range;
 
 impl<T> IntoIterator for Array<T> {
     type Item = T;
@@ -38,9 +39,8 @@ impl<'a, T> IntoIterator for &'a mut Array<T> {
 #[derive(Clone)]
 pub struct IndexIter {
     shape: Shape,
-    indices: Box<[usize]>,
-    len: usize,
-    flat_index: usize,
+    /// The flat indices left to yield.
+    range: Range<usize>,
 }
 
 impl IndexIter {
@@ -55,36 +55,22 @@ impl IndexIter {
     }
 
     pub(super) fn new_inner(shape: Shape) -> IndexIter {
-        let rank = shape.rank();
-        let len = shape.size();
-        Self {
-            shape,
-            indices: vec![0; rank].into(),
-            len,
-            flat_index: 0,
-        }
+        let range = 0..shape.size();
+        Self { shape, range }
     }
 
     pub(super) fn into_shape(self) -> Shape {
         self.shape
     }
 
-    fn advance_indices(&mut self, n: usize) {
-        if n == 0 {
-            return;
-        }
-        let mut carry = n;
-        // iterate through indices and carry over when indices overflow.
-        // e.g. if n = 1, for shape (5, 3, 4), index (2, 4, 3) is increased to (3, 0, 0)
+    /// The multidimensional index at `flat_index`, which must be less than the shape's size.
+    fn indices_at(&self, mut flat_index: usize) -> Box<[usize]> {
+        let mut indices: Box<[usize]> = vec![0; self.shape.rank()].into();
         for i in (0..self.shape.rank()).rev() {
-            self.indices[i] += carry;
-            carry = self.indices[i] / self.shape[i];
-            self.indices[i] %= self.shape[i];
-            if carry == 0 {
-                break;
-            }
+            indices[i] = flat_index % self.shape[i];
+            flat_index /= self.shape[i];
         }
-        self.flat_index += n;
+        indices
     }
 }
 
@@ -92,47 +78,36 @@ impl Iterator for IndexIter {
     type Item = Box<[usize]>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        if self.flat_index < self.len {
-            let next = self.indices.clone();
-            self.advance_indices(1);
-            Some(next)
-        } else {
-            None
-        }
+        self.range.next().map(|i| self.indices_at(i))
     }
 
     fn size_hint(&self) -> (usize, Option<usize>) {
-        let len = self.len();
-        (len, Some(len))
+        self.range.size_hint()
     }
 
     fn count(self) -> usize {
-        self.len()
+        self.range.len()
     }
 
-    fn last(self) -> Option<Self::Item> {
-        if self.flat_index < self.len {
-            // for shape (5, 4, 3), for example, the last indices would be (4, 3, 2)
-            let mut last_indices = self.shape;
-            // flat_index < len means len > 0, so no extent is 0 and this can't underflow
-            last_indices.iter_mut().for_each(|x| *x -= 1);
-            Some(last_indices.into_extents().into())
-        } else {
-            None
-        }
+    fn last(mut self) -> Option<Self::Item> {
+        self.next_back()
     }
 
     fn nth(&mut self, n: usize) -> Option<Self::Item> {
-        let n = n.min(self.len - self.flat_index);
-        self.advance_indices(n);
-        self.next()
+        self.range.nth(n).map(|i| self.indices_at(i))
     }
 }
 
-impl ExactSizeIterator for IndexIter {
-    fn len(&self) -> usize {
-        self.len - self.flat_index
+impl DoubleEndedIterator for IndexIter {
+    fn next_back(&mut self) -> Option<Self::Item> {
+        self.range.next_back().map(|i| self.indices_at(i))
+    }
+
+    fn nth_back(&mut self, n: usize) -> Option<Self::Item> {
+        self.range.nth_back(n).map(|i| self.indices_at(i))
     }
 }
+
+impl ExactSizeIterator for IndexIter {}
 
 impl FusedIterator for IndexIter {}
