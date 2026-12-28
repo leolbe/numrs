@@ -46,8 +46,8 @@ impl<T> Array<T> {
     }
 
     /// Creates an array with a shape like `other` and where the elements are given by calling `f`.
-    pub fn filled_with_like<U, F: FnMut() -> T>(other: &Array<U>, f: F) -> Array<T> {
-        Array::filled_with(other.shape.clone(), f)
+    pub fn filled_with_like<A: ArrayLike, F: FnMut() -> T>(other: &A, f: F) -> Array<T> {
+        Array::filled_with(other.shape(), f)
     }
 
     /// Creates an array of uninitialized values with a given shape.
@@ -56,8 +56,8 @@ impl<T> Array<T> {
     }
 
     /// Creates an array of uninitialized values with a shape like `other`.
-    pub fn uninit_like<U>(other: &Array<U>) -> Array<MaybeUninit<T>> {
-        Array::uninit(other.shape.clone())
+    pub fn uninit_like<A: ArrayLike>(other: &A) -> Array<MaybeUninit<T>> {
+        Array::uninit(other.shape())
     }
 
     fn from_elements(elements: Box<[T]>, shape: impl Into<Shape>) -> Array<T> {
@@ -75,8 +75,8 @@ impl<T: Clone> Array<T> {
     }
 
     /// Creates an array with a shape like `other` filled with `value`.
-    pub fn filled_like<U>(other: &Array<U>, value: &T) -> Array<T> {
-        Array::filled(other.shape.clone(), value)
+    pub fn filled_like<A: ArrayLike>(other: &A, value: &T) -> Array<T> {
+        Array::filled(other.shape(), value)
     }
 }
 

@@ -1,4 +1,3 @@
-use crate::Array;
 use crate::array_like::ArrayLike;
 use crate::shape::Shape;
 use std::iter::FusedIterator;
@@ -21,7 +20,7 @@ impl IndexIter {
     }
 
     /// Create an index iterator with the same shape as `array`.
-    pub fn new_like<T>(other: &Array<T>) -> IndexIter {
+    pub fn new_like<A: ArrayLike>(other: &A) -> IndexIter {
         IndexIter::new_inner(other.shape())
     }
 

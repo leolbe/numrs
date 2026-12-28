@@ -2,7 +2,7 @@ use crate::Array;
 use crate::shape::{Shape, square};
 use num_traits::{One, Zero};
 use std::iter;
-use crate::array_like::ArrayLikeMut;
+use crate::array_like::{ArrayLike, ArrayLikeMut};
 
 impl<T: Zero> Array<T> {
     /// Creates an array with a given shape filled with zeros.
@@ -15,8 +15,8 @@ impl<T: Zero> Array<T> {
     /// Creates an array with a shape like `other` filled with zeros.
     ///
     /// See [`num_traits::Zero`].
-    pub fn zeros_like<U>(other: &Array<U>) -> Array<T> {
-        Array::zeros(other.shape.clone())
+    pub fn zeros_like<A: ArrayLike>(other: &A) -> Array<T> {
+        Array::zeros(other.shape())
     }
 
     /// Creates an array with a given shape with diagonal elements given by `diagonal` and zeros on
@@ -64,11 +64,11 @@ impl<T: Zero> Array<T> {
     ///
     /// Panics if `diagonal` yields `None` after less than `n` iterations, where `n` is the number
     /// of diagonal elements.
-    pub fn from_diagonal_like<U>(
-        other: &Array<U>,
+    pub fn from_diagonal_like<A: ArrayLike>(
+        other: &A,
         diagonal: impl IntoIterator<Item = T>,
     ) -> Array<T> {
-        Array::from_diagonal(other.shape.clone(), diagonal)
+        Array::from_diagonal(other.shape(), diagonal)
     }
 }
 
@@ -83,8 +83,8 @@ impl<T: One> Array<T> {
     /// Creates an array with a shape like `other` filled with ones.
     ///
     /// See [`num_traits::One`].
-    pub fn ones_like<U>(other: &Array<U>) -> Array<T> {
-        Array::ones(other.shape.clone())
+    pub fn ones_like<A: ArrayLike>(other: &A) -> Array<T> {
+        Array::ones(other.shape())
     }
 }
 
