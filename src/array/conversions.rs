@@ -7,6 +7,11 @@ use std::mem::MaybeUninit;
 pub struct ConvertError;
 
 impl<T> Array<T> {
+    /// Creates a scalar (0D) array holding `value`.
+    pub fn scalar(value: T) -> Array<T> {
+        Array::from_elements(vec![value].into(), [])
+    }
+
     pub fn into_scalar(self) -> Result<T, ConvertError> {
         if self.elements.len() == 1 {
             let scalar = self
@@ -37,10 +42,10 @@ impl<T> Array<MaybeUninit<T>> {
     }
 }
 
-impl<T> From<T> for Array<T> {
-    /// Converts `value` to a scalar (0D) array.
-    fn from(value: T) -> Self {
-        Array::from_elements(vec![value].into(), [])
+impl<T> From<Vec<T>> for Array<T> {
+    /// Converts a vector to a 1D array.
+    fn from(value: Vec<T>) -> Self {
+        Array::from(value.into_boxed_slice())
     }
 }
 

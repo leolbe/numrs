@@ -152,6 +152,14 @@ impl From<&[usize]> for Shape {
     }
 }
 
+impl From<Vec<usize>> for Shape {
+    fn from(value: Vec<usize>) -> Self {
+        Shape {
+            extents: value.into(),
+        }
+    }
+}
+
 impl From<usize> for Shape {
     fn from(value: usize) -> Self {
         Shape {
