@@ -1,4 +1,5 @@
 use crate::Array;
+use crate::index::MultiIndex;
 use crate::index::iter::IndexIter;
 use crate::shape::Shape;
 use std::assert_eq;
@@ -58,7 +59,7 @@ pub trait ArrayLike {
 
     fn into_enumerate(
         self,
-    ) -> impl DoubleEndedIterator<Item = (Box<[usize]>, <Self as IntoIterator>::Item)> + ExactSizeIterator
+    ) -> impl DoubleEndedIterator<Item = (MultiIndex, <Self as IntoIterator>::Item)> + ExactSizeIterator
     where
         Self: Sized + IntoIterator,
         Self::IntoIter: DoubleEndedIterator + ExactSizeIterator,
@@ -68,7 +69,7 @@ pub trait ArrayLike {
 
     fn enumerate(
         &self,
-    ) -> impl DoubleEndedIterator<Item = (Box<[usize]>, Self::Item<'_>)> + ExactSizeIterator {
+    ) -> impl DoubleEndedIterator<Item = (MultiIndex, Self::Item<'_>)> + ExactSizeIterator {
         IndexIter::new(self.shape()).zip(self.iter())
     }
 }
@@ -102,7 +103,7 @@ pub trait ArrayLikeMut: ArrayLike {
 
     fn enumerate_mut(
         &mut self,
-    ) -> impl DoubleEndedIterator<Item = (Box<[usize]>, Self::ItemMut<'_>)> + ExactSizeIterator
+    ) -> impl DoubleEndedIterator<Item = (MultiIndex, Self::ItemMut<'_>)> + ExactSizeIterator
     {
         IndexIter::new(self.shape()).zip(self.iter_mut())
     }

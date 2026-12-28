@@ -1,4 +1,5 @@
 use crate::array_like::{ArrayLike, ArrayLikeMut};
+use crate::index::MultiIndex;
 use crate::index::iter::IndexIter;
 use crate::shape::Shape;
 use std::mem::MaybeUninit;
@@ -19,7 +20,7 @@ pub struct Array<T> {
 impl<T> Array<T> {
     /// Creates an array with a given shape where the elements are determined by their indices using
     /// `f`.
-    pub fn from_fn<F: FnMut(Box<[usize]>) -> T>(shape: impl Into<Shape>, f: F) -> Array<T> {
+    pub fn from_fn<F: FnMut(MultiIndex) -> T>(shape: impl Into<Shape>, f: F) -> Array<T> {
         let shape = shape.into();
 
         let mut indices = IndexIter::new_inner(shape);

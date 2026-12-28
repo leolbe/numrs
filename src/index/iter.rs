@@ -1,4 +1,5 @@
 use crate::array_like::ArrayLike;
+use crate::index::MultiIndex;
 use crate::shape::Shape;
 use std::iter::FusedIterator;
 use std::ops::Range;
@@ -34,18 +35,18 @@ impl IndexIter {
     }
 
     /// The multidimensional index at `flat_index`, which must be less than the shape's size.
-    fn indices_at(&self, mut flat_index: usize) -> Box<[usize]> {
+    fn indices_at(&self, mut flat_index: usize) -> MultiIndex {
         let mut indices: Box<[usize]> = vec![0; self.shape.rank()].into();
         for i in (0..self.shape.rank()).rev() {
             indices[i] = flat_index % self.shape[i];
             flat_index /= self.shape[i];
         }
-        indices
+        indices.into()
     }
 }
 
 impl Iterator for IndexIter {
-    type Item = Box<[usize]>;
+    type Item = MultiIndex;
 
     fn next(&mut self) -> Option<Self::Item> {
         self.range.next().map(|i| self.indices_at(i))
